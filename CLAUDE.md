@@ -1,0 +1,25 @@
+# House rules for every agent in this repo
+
+Read charter.md first. It defines the mission, scope and what needs Fran's approval.
+
+## Structure (create as needed)
+- apps/web — React + TypeScript renderer. No hand-built screens: render layout specs only.
+- packages/components — atomic component library (Storybook). Each component has component.yaml metadata.
+- packages/rules — rule schema (JSON Schema), resolver, decision log.
+- rules/regulatory, rules/firm, rules/product, rules/cohort, rules/client — rule files (YAML).
+- services/api — Python FastAPI with synthetic data only.
+- docs/ — brief, ADRs (docs/adr/NNNN-title.md), definition of done.
+
+## How we work
+- One GitHub issue per piece of work. One branch per issue: `issue-<number>-<short-name>`.
+- Small pull requests that reference their issue ("Closes #N").
+- Tests with every change. Never merge with failing tests.
+- Follow docs/definition-of-done.md.
+- Use the `gh` CLI for issues and pull requests.
+
+## Hard rules
+- Never edit rules/regulatory/ or rules/firm/ unless the issue is labelled `approved-by-fran`.
+- Never change the rule schema, precedence or never-hide list without an approved ADR.
+- Never use real client data, real names of real people, or external network calls in the product.
+- Never hard-code text that belongs in a component's metadata.
+- If you are blocked or unsure, label the issue `needs-fran` and explain in a comment. Do not guess.
