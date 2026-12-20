@@ -60,10 +60,12 @@ export function checkDocument(doc: unknown, filePath: string): Violation[] {
   return rules.flatMap((rule) => checkRule(rule, filePath));
 }
 
-export function collectYaml(dir: string): string[] {
+export function collectYaml(dir: string, skipDirectories: readonly string[] = []): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const full = join(dir, entry);
-    if (statSync(full).isDirectory()) return collectYaml(full);
+    if (statSync(full).isDirectory()) {
+      return skipDirectories.includes(entry) ? [] : collectYaml(full, skipDirectories);
+    }
     return entry.endsWith(".yaml") || entry.endsWith(".yml") ? [full] : [];
   });
 }

@@ -20,6 +20,24 @@ import { LAYER_PRIORITY } from "./types.js";
 
 const ALLOWED_DIRECTORIES = LAYER_PRIORITY.map((layer) => `rules/${layer}/`).join(", ");
 
+/**
+ * Reads a rule file's `rules` list. Returns the message lines for the problem
+ * if the file cannot be parsed or has no list. Shared with check-field-values.ts.
+ */
+export function readRuleFile(file: string): { rules: unknown[] } | { problem: string[] } {
+  let doc: unknown;
+  try {
+    doc = yaml.load(readFileSync(file, "utf8"));
+  } catch (err) {
+    return { problem: ["ERROR", `YAML parse error: ${err instanceof Error ? err.message : String(err)}`] };
+  }
+
+  if (!isObject(doc) || !Array.isArray(doc.rules)) {
+    return { problem: ["ERROR", 'No "rules" list found.'] };
+  }
+  return { rules: doc.rules };
+}
+
 /** Checks one rule. Returns the message lines for its problem, or none. */
 function checkRuleLayer(rule: unknown, index: number, directoryLayer: string): string[] {
   const { id, layer } = isObject(rule) ? rule : {};
@@ -46,17 +64,9 @@ function checkFile(file: string, rulesDir: string): string[][] {
     return [["MISPLACED FILE", `Rule files must be in one of: ${ALLOWED_DIRECTORIES}`]];
   }
 
-  let doc: unknown;
-  try {
-    doc = yaml.load(readFileSync(file, "utf8"));
-  } catch (err) {
-    return [["ERROR", `YAML parse error: ${err instanceof Error ? err.message : String(err)}`]];
-  }
-
-  if (!isObject(doc) || !Array.isArray(doc.rules)) {
-    return [["ERROR", 'No "rules" list found.']];
-  }
-  return doc.rules
+  const read = readRuleFile(file);
+  if ("problem" in read) return [read.problem];
+  return read.rules
     .map((rule: unknown, index) => checkRuleLayer(rule, index, directoryLayer))
     .filter((problem) => problem.length > 0);
 }

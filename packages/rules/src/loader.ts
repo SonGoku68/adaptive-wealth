@@ -1,5 +1,6 @@
 import Ajv from "ajv/dist/2020.js";
 import ruleSchema from "../schemas/rule.schema.json" with { type: "json" };
+import { checkFieldValue, describeExpected, formatValue } from "./field-values.js";
 import {
   ComponentDefinition,
   NEVER_HIDE_COMPONENTS,
@@ -94,6 +95,21 @@ export class OutOfEnumError extends Error {
   }
 }
 
+export class FieldValueTypeError extends Error {
+  constructor(
+    public readonly ruleId: string,
+    public readonly componentId: string,
+    public readonly fieldName: string,
+    public readonly value: unknown,
+    public readonly expected: string
+  ) {
+    super(
+      `Rule "${ruleId}" sets field "${fieldName}" on component "${componentId}" to ${formatValue(value)}; expected ${expected}.`
+    );
+    this.name = "FieldValueTypeError";
+  }
+}
+
 export class LockSetCoherenceError extends Error {
   constructor(
     public readonly ruleId: string,
@@ -175,18 +191,23 @@ export function validateRuleFileObject(
       }
     }
 
-    // Out-of-enum check
+    // Value checks, shared with the CI check in check-field-values.ts
     for (const [fieldName, value] of Object.entries(rule.set)) {
-      const fieldDecl = component.fields[fieldName];
-      if (
-        fieldDecl &&
-        fieldDecl.type === "enum" &&
-        fieldDecl.enum_values &&
-        typeof value === "string" &&
-        !fieldDecl.enum_values.includes(value)
-      ) {
-        throw new OutOfEnumError(rule.id, fieldName, value, fieldDecl.enum_values);
+      const problem = checkFieldValue(fieldName, value, component.fields);
+      if (problem === null) continue;
+      if (problem.kind === "undeclared") {
+        throw new UndeclaredFieldError(rule.id, fieldName, rule.target_component);
       }
+      if (problem.kind === "out-of-enum") {
+        throw new OutOfEnumError(rule.id, fieldName, value, problem.allowed);
+      }
+      throw new FieldValueTypeError(
+        rule.id,
+        rule.target_component,
+        fieldName,
+        value,
+        describeExpected(problem)
+      );
     }
   }
 

@@ -1,6 +1,6 @@
 /**
  * End-to-end tests for `pnpm run check-rules`, the exact command CI runs
- * (issue #46).
+ * (issues #46 and #47).
  *
  * The command runs in a temporary copy of the repo, so invalid rules never
  * enter the real rules/ directory and the package.json scripts are tested too.
@@ -45,6 +45,7 @@ afterAll(() => {
 
 beforeEach(() => {
   rmSync(join(repo, "rules"), { recursive: true, force: true });
+  rmSync(join(repo, "packages/components"), { recursive: true, force: true });
 });
 
 function writeRule(path: string, layer: string, visible = true): void {
@@ -122,6 +123,76 @@ describe("pnpm run check-rules", () => {
           "  Field: visible = false\n"
       );
       expect(code).toBe(1);
+    },
+    TIMEOUT_MS
+  );
+});
+
+function writeFile(path: string, content: string): void {
+  const full = join(repo, path);
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, content);
+}
+
+function writeRiskWarningRule(set: string): void {
+  writeFile(
+    "rules/cohort/risk.yaml",
+    `rules:\n  - id: cohort-risk\n    layer: cohort\n    target_component: risk-warning\n    set: ${set}\n`
+  );
+}
+
+function writeRiskWarningDefinition(): void {
+  writeFile(
+    "packages/components/risk-warning/component.yaml",
+    "id: risk-warning\nlabel: Risk warning\natomic_level: molecule\nnever_hide: true\n" +
+      "fields:\n  visible: {type: boolean}\n  position: {type: position, enum_values: [inline]}\n"
+  );
+}
+
+describe("pnpm run check-rules: field values", () => {
+  it.each([
+    ["null", false],
+    ['"false"', false],
+    ["null", true],
+    ['"false"', true],
+  ])(
+    "fails on visible: %s (definition: %s)",
+    (value, withDefinition) => {
+      if (withDefinition) writeRiskWarningDefinition();
+      writeRiskWarningRule(`{visible: ${value}}`);
+
+      const { code, stderr } = runCheckRules();
+
+      expect(stderr).toContain(
+        "INVALID VALUE: rules/cohort/risk.yaml\n" +
+          "  Rule: cohort-risk\n" +
+          "  Component: risk-warning\n" +
+          `  Field: visible = ${value}\n` +
+          "  Expected: boolean (true or false)\n"
+      );
+      expect(code).toBe(1);
+    },
+    TIMEOUT_MS
+  );
+
+  it(
+    "prints a notice and passes when the component has no definition",
+    () => {
+      writeRiskWarningRule("{visible: true, position: footer}");
+
+      const { code, stdout } = runCheckRules();
+
+      expect(stdout).toContain(
+        "NOTICE: rules/cohort/risk.yaml\n" +
+          "  Rule: cohort-risk\n" +
+          "  Component: risk-warning has no definition under packages/components/\n" +
+          "  Fields not checked: position\n"
+      );
+      expect(stdout).toContain(
+        "\u2713 Field-value check passed (1 rule file): 1 value(s) checked, " +
+          "1 value(s) not checked because their component has no definition.\n"
+      );
+      expect(code).toBe(0);
     },
     TIMEOUT_MS
   );
