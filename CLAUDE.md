@@ -39,6 +39,7 @@ Read charter.md first. It defines the mission, scope and what needs Fran's appro
   - rules/firm/
   - packages/rules/schemas/
   - .github/workflows/
+  - .github/CODEOWNERS
   - CLAUDE.md
   - .claude/agents/
   - docs/adr/
