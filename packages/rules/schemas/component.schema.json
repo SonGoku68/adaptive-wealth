@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adaptive-wealth/schemas/component.schema.json",
+  "title": "ComponentDefinition",
+  "description": "The identity and render contract of one atomic component.",
+  "type": "object",
+  "required": ["id", "label", "atomic_level", "fields"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Stable, kebab-case identifier. Never changes after first publication."
+    },
+    "label": {
+      "type": "string",
+      "description": "Human-readable display name. Must come from this file; never hard-coded in application code."
+    },
+    "atomic_level": {
+      "type": "string",
+      "enum": ["atom", "molecule", "organism", "template"],
+      "description": "Atomic design tier."
+    },
+    "never_hide": {
+      "type": "boolean",
+      "default": false,
+      "description": "If true, any rule that would set visible: false is a validation error. Set by this ADR for the four regulatory components; requires a new approved ADR and Fran's approval to change."
+    },
+    "fields": {
+      "type": "object",
+      "description": "Map of field name to its type declaration. These are the only fields rules may target. The field `visible` is a reserved field present on every component with type boolean; it controls whether the component is rendered.",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/FieldDeclaration"
+      }
+    },
+    "metadata_ref": {
+      "type": "string",
+      "description": "Relative path to the component.yaml file that owns display metadata (labels, copy, icons). Optional; present when the component has a separate metadata file."
+    },
+    "description": {
+      "type": "string",
+      "description": "Free-text description for documentation purposes."
+    }
+  },
+  "$defs": {
+    "FieldDeclaration": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["boolean", "string", "number", "enum", "position"],
+          "description": "Data type of the field value."
+        },
+        "enum_values": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Allowed values when type is enum."
+        },
+        "default": {
+          "description": "Value used when no rule sets this field."
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

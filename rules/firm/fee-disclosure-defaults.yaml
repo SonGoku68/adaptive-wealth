@@ -1,0 +1,8 @@
+rules:
+  - id: firm-fee-disclosure-defaults
+    layer: firm
+    target_component: fee-disclosure
+    version: 1
+    applies_to: {}
+    set:
+      expanded: false

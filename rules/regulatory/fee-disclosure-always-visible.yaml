@@ -1,0 +1,11 @@
+rules:
+  - id: reg-fee-disclosure-always-visible
+    layer: regulatory
+    target_component: fee-disclosure
+    version: 1
+    applies_to: {}
+    set:
+      visible: true
+      position: next-to-price
+      min_size: body
+    lock: [visible, position, min_size]
