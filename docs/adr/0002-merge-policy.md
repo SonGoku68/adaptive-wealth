@@ -3,6 +3,7 @@
 **Date:** 2026-12-20
 **Author:** Architect agent
 **Status:** Accepted
+**Amendment:** 2026-12-20, requested by Fran and accepted when Fran merges the pull request that adds this line — adds Fran's standing merge rule, including merges by the main session (Decisions 1 and 2, Test 4), and makes `.github/CODEOWNERS` a protected path (Decision 2, Test 1).
 
 ---
 
@@ -35,14 +36,20 @@ When a reviewer agent finds an issue with a pull request, the finding is routed 
 
 This keeps the responsibility boundary clear: agents own the work in their domains; the main session owns coordination only.
 
+Merging a pull request under the standing rule in Decision 2 is part of coordination, not a file edit, so the main session may do it.
+
 ### Decision 2 — Merge authority and protected paths
 
-Agents (engineer, qa, design-system) may merge a pull request when both of the following conditions are met:
+**Standing rule from Fran.** For a pull request that touches no protected path, the reviewer agent is run; if it posts `review-approved` and CI is green, the pull request is merged without asking Fran. Protected-path pull requests still wait for Fran.
+
+Under this rule, agents (engineer, qa, design-system) and the main session may merge a pull request when both of the following conditions are met:
 
 1. The `review-approved` label is present on the PR, applied by the reviewer agent.
 2. CI is green (all required status checks pass).
 
-**Exception — protected paths.** No agent may merge a PR that touches any of the following paths. Those PRs require Fran to merge manually:
+The main session may merge in no other case without Fran.
+
+**Exception — protected paths.** Neither an agent nor the main session may merge a PR that touches any of the following paths. Those PRs require Fran to merge manually:
 
 | Protected path | Reason |
 |---|---|
@@ -50,6 +57,7 @@ Agents (engineer, qa, design-system) may merge a pull request when both of the f
 | `rules/firm/` | Firm governance rules; `approved-by-fran` label required to edit at all |
 | `packages/rules/schemas/` | JSON Schemas that define never-hide and lock semantics (ADR 0001) |
 | `.github/workflows/` | CI configuration; an agent weakening CI is indistinguishable from a silent rule violation |
+| `.github/CODEOWNERS` | Decides when GitHub requires Fran's review; an agent changing it could remove that requirement |
 | `CLAUDE.md` | The house rules every agent must follow; only Fran may change the rules agents obey |
 | `.claude/agents/` | Agent charters that define what each agent owns and is permitted to do |
 | `docs/adr/` | Ratified architectural decisions; changes here alter the foundation all agents build on |
@@ -113,13 +121,21 @@ Trust that CI (schema validation, resolver tests, never-hide checks) will catch 
 
 The following tests do not test code — they test the process and configuration described in this ADR. The reviewer agent and QA agent are responsible for verifying these on each sprint.
 
-1. **`codeowners-file-present`** — `.github/CODEOWNERS` exists and contains an entry for each of the seven protected paths mapping to `@SonGoku68`. Automated: `cat .github/CODEOWNERS | grep SonGoku68` returns at least seven lines, one per path.
+1. **`codeowners-file-present`** — `.github/CODEOWNERS` exists and contains an entry for each of the eight protected paths mapping to `@SonGoku68`. Automated: run the following from the repository root. It passes if it prints nothing; otherwise it names each path without a valid entry. Comment lines do not count as entries.
+
+   ```bash
+   for p in rules/regulatory/ rules/firm/ packages/rules/schemas/ .github/workflows/ \
+            .github/CODEOWNERS CLAUDE.md .claude/agents/ docs/adr/; do
+     awk -v p="$p" '$1 == p && $2 == "@SonGoku68" { ok = 1 } END { exit !ok }' \
+       .github/CODEOWNERS || echo "missing: $p"
+   done
+   ```
 
 2. **`claude-md-coordination-section-present`** — `CLAUDE.md` contains the "Agent coordination" section with all three rules (main session coordinates only; merge requires `review-approved` + green CI; protected paths list). Automated: grep for `review-approved` in `CLAUDE.md`.
 
 3. **`protected-path-pr-labelled-needs-fran`** (manual, per sprint) — Before any sprint ends, the reviewer agent verifies that any PR touching a protected path was labelled `needs-fran` and was not merged by an agent. This is a checklist item in the sprint review, not a code test.
 
-4. **`main-session-no-file-edits`** (manual, per sprint) — Inspect the git log. No commit author on `main` should be "main session" or equivalent. All file commits should trace to a named specialist agent branch. This is a code-review hygiene check.
+4. **`main-session-no-file-edits`** (manual, per sprint) — Inspect the git log and the pull request history. Every file change on `main` should trace to a pull request whose branch commits were made by a named specialist agent (or by Fran), not by the main session. Merge or squash commits that the main session creates by merging a pull request under Decision 2 are allowed, because they add no changes of their own. This is a code-review hygiene check.
 
 ---
 
