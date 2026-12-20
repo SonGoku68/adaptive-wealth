@@ -27,11 +27,13 @@ Read charter.md first. It defines the mission, scope and what needs Fran's appro
 
 ## Package manager and merge policy
 - Package manager is pnpm; never use npm or yarn.
-- No pull request is merged unless CI is green AND it has the `review-approved` label from the reviewer agent. The main session never merges on its own initiative.
+- No pull request is merged unless CI is green AND it has the `review-approved` label from the reviewer agent.
+- Standing rule from Fran: for PRs that touch no protected path (listed under Agent coordination), run the reviewer; if it posts `review-approved` and CI is green, merge without asking Fran. Protected-path PRs still wait for Fran.
+- The main session may merge under the standing rule, and in no other case without Fran.
 
 ## Agent coordination
 - The main session coordinates only: it never edits files directly. Review findings are routed back to the owning agent to fix.
-- Agents may merge a PR after: (1) the `review-approved` label is applied by the reviewer agent, AND (2) CI is green.
+- Under the standing rule, agents may merge a PR that touches no protected path after: (1) the `review-approved` label is applied by the reviewer agent, AND (2) CI is green.
 - Agents must NOT merge PRs that touch any of these protected paths — those require Fran to merge manually:
   - rules/regulatory/
   - rules/firm/
