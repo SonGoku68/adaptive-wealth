@@ -14,14 +14,6 @@ const baseComponent = {
   },
 };
 
-function makeStore(overrides?: Partial<typeof baseComponent>): RuleStore {
-  const component = { ...baseComponent, ...overrides };
-  return {
-    components: { widget: component },
-    rules: [],
-  };
-}
-
 // Test 8: resolver-higher-layer-wins
 // Higher-priority layers win via locking. A locked field from a higher layer
 // cannot be overridden by a lower layer. This covers the layer precedence guarantee.
