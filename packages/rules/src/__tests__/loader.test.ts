@@ -3,7 +3,6 @@ import {
   buildRuleStore,
   DuplicateRuleIdError,
   UnknownComponentError,
-  validateRuleFileObject,
 } from "../loader.js";
 import { validateComponentDefinition } from "../validator.js";
 import { ComponentDefinition, VisibilitySynonymError } from "../types.js";
