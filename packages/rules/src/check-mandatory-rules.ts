@@ -23,7 +23,7 @@ export interface Violation {
 
 const HIDDEN_POSITIONS: readonly unknown[] = ["hidden", "off-screen"];
 
-function isObject(value: unknown): value is Record<string, unknown> {
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
@@ -60,7 +60,7 @@ export function checkDocument(doc: unknown, filePath: string): Violation[] {
   return rules.flatMap((rule) => checkRule(rule, filePath));
 }
 
-function collectYaml(dir: string): string[] {
+export function collectYaml(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) return collectYaml(full);
