@@ -182,6 +182,11 @@ export function resolve(
   const lockSet = new Set<string>();
   const fieldLog: Record<string, FieldDecision> = {};
 
+  /** Returns true if the rule explicitly locks this field via the lock array. */
+  function isExplicitlyLocked(rule: Rule, field: string): boolean {
+    return Array.isArray(rule.lock) && rule.lock.includes(field);
+  }
+
   for (const layer of LAYER_PRIORITY) {
     for (const [field, winningRule] of perLayerResolved[layer]) {
       if (lockSet.has(field)) {
@@ -195,7 +200,7 @@ export function resolve(
         }
         fieldLog[field].blocked_by_lock.push(winningRule.id);
       } else {
-        const isLocked = (winningRule.lock ?? []).includes(field);
+        const isLocked = winningRule.layer === 'regulatory' || isExplicitlyLocked(winningRule, field);
         if (field in finalMap) {
           // Field was already set by a higher-priority layer (without locking).
           // Lower-priority layers can override unlocked fields.
@@ -213,7 +218,7 @@ export function resolve(
                 version: winningRule.version ?? 1,
                 locked: isLocked,
               },
-              overridden_rules: [previousWinningId],
+              overridden_rules: [...fieldLog[field].overridden_rules, previousWinningId],
               blocked_by_lock: prevBlocked,
             };
           } else {

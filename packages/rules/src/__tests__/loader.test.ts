@@ -3,8 +3,10 @@ import {
   buildRuleStore,
   DuplicateRuleIdError,
   UnknownComponentError,
+  validateRuleFileObject,
 } from "../loader.js";
-import { ComponentDefinition } from "../types.js";
+import { validateComponentDefinition } from "../validator.js";
+import { ComponentDefinition, VisibilitySynonymError } from "../types.js";
 
 const testComponents: Record<string, ComponentDefinition> = {
   "my-component": {
@@ -75,6 +77,39 @@ describe("loader", () => {
     expect(() =>
       buildRuleStore(testComponents, [file])
     ).toThrow(UnknownComponentError);
+  });
+
+  // Synonym rejection tests
+  it("component definition with field named 'hidden' throws VisibilitySynonymError", () => {
+    const raw = {
+      id: "bad-component",
+      label: "Bad Component",
+      atomic_level: "atom",
+      fields: {
+        hidden: { type: "boolean", default: false },
+      },
+    };
+    expect(() => validateComponentDefinition(raw)).toThrow(VisibilitySynonymError);
+  });
+
+  it("rule with set key 'show' throws VisibilitySynonymError", () => {
+    const file = {
+      raw: {
+        rules: [
+          {
+            id: "synonym-rule",
+            layer: "firm",
+            target_component: "my-component",
+            set: { show: true },
+          },
+        ],
+      },
+      source: "rules/firm/synonym.yaml",
+      directoryLayer: "firm" as const,
+    };
+    expect(() =>
+      buildRuleStore(testComponents, [file])
+    ).toThrow(VisibilitySynonymError);
   });
 
   it("builds a valid rule store from multiple files", () => {

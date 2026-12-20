@@ -1,6 +1,6 @@
 import Ajv from "ajv/dist/2020.js";
 import componentSchema from "../schemas/component.schema.json" with { type: "json" };
-import { ComponentDefinition, NEVER_HIDE_COMPONENTS } from "./types.js";
+import { ComponentDefinition, NEVER_HIDE_COMPONENTS, VisibilitySynonymError } from "./types.js";
 
 const ajv = new Ajv({ allErrors: true });
 const validateComponent = ajv.compile(componentSchema);
@@ -26,6 +26,8 @@ export class NeverHideConfigError extends Error {
   }
 }
 
+const VISIBILITY_SYNONYMS = new Set(["hidden", "show", "display", "enabled"]);
+
 /**
  * Validates a raw object against the component JSON Schema.
  * Throws ComponentValidationError if validation fails.
@@ -48,6 +50,13 @@ export function validateComponentDefinition(raw: unknown): ComponentDefinition {
     component.never_hide !== true
   ) {
     throw new NeverHideConfigError(component.id);
+  }
+
+  // Visibility synonym check
+  for (const fieldName of Object.keys(component.fields)) {
+    if (VISIBILITY_SYNONYMS.has(fieldName)) {
+      throw new VisibilitySynonymError(fieldName, component.id);
+    }
   }
 
   return component;

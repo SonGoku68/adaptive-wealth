@@ -447,6 +447,68 @@ describe("never-hide-resolver-safety-net", () => {
   });
 });
 
+// Test 29: resolver-unlocked-cohort-overrides-firm
+describe("resolver-unlocked-cohort-overrides-firm", () => {
+  it("cohort rule overrides firm rule for unlocked field, firm rule id in overridden_rules", () => {
+    const store: RuleStore = {
+      components: { widget: baseComponent },
+      rules: [
+        {
+          id: "firm-size-rule",
+          layer: "firm",
+          target_component: "widget",
+          version: 1,
+          set: { size: "small" },
+          // no lock — cohort may override
+        },
+        {
+          id: "cohort-size-rule",
+          layer: "cohort",
+          target_component: "widget",
+          version: 1,
+          set: { size: "large" },
+        },
+      ],
+    };
+
+    const result = resolve("widget", {}, store);
+    expect(result.resolved_fields.size).toBe("large");
+    expect(result.fields.size.winning_rule?.id).toBe("cohort-size-rule");
+    expect(result.fields.size.overridden_rules).toContain("firm-size-rule");
+  });
+});
+
+// Test 30: resolver-regulatory-implicit-lock
+describe("resolver-regulatory-implicit-lock", () => {
+  it("regulatory rule without lock declaration blocks firm rule, firm rule id in blocked_by_lock", () => {
+    const store: RuleStore = {
+      components: { widget: baseComponent },
+      rules: [
+        {
+          id: "regulatory-visible-rule",
+          layer: "regulatory",
+          target_component: "widget",
+          version: 1,
+          set: { visible: true },
+          // no lock declaration — but regulatory layer is auto-locked
+        },
+        {
+          id: "firm-visible-rule",
+          layer: "firm",
+          target_component: "widget",
+          version: 1,
+          set: { visible: false },
+        },
+      ],
+    };
+
+    const result = resolve("widget", {}, store);
+    expect(result.resolved_fields.visible).toBe(true);
+    expect(result.fields.visible.winning_rule?.id).toBe("regulatory-visible-rule");
+    expect(result.fields.visible.blocked_by_lock).toContain("firm-visible-rule");
+  });
+});
+
 // Test 22: never-hide-other-fields-unaffected
 describe("never-hide-other-fields-unaffected", () => {
   it("rule setting expanded on never-hide component is accepted without touching visible", () => {

@@ -108,3 +108,15 @@ export interface RuleStore {
   components: Record<string, ComponentDefinition>;
   rules: Rule[];
 }
+
+export class VisibilitySynonymError extends Error {
+  constructor(
+    public readonly fieldName: string,
+    public readonly sourceId: string
+  ) {
+    super(
+      `Field "${fieldName}" in "${sourceId}" is a visibility synonym (hidden/show/display/enabled). Use the canonical "visible" field instead.`
+    );
+    this.name = "VisibilitySynonymError";
+  }
+}

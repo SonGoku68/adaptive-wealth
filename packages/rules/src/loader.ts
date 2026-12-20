@@ -7,6 +7,7 @@ import {
   RuleFile,
   RuleStore,
   Layer,
+  VisibilitySynonymError,
 } from "./types.js";
 
 const ajv = new Ajv({ allErrors: true });
@@ -105,6 +106,8 @@ export class LockSetCoherenceError extends Error {
   }
 }
 
+const VISIBILITY_SYNONYMS = new Set(["hidden", "show", "display", "enabled"]);
+
 /**
  * Validates an already-parsed rule file object against the rule schema and
  * performs semantic validation (layer coherence, never-hide, field declarations, etc.).
@@ -147,6 +150,13 @@ export function validateRuleFileObject(
       rule.set["visible"] === false
     ) {
       throw new NeverHideViolationError(rule.id, rule.target_component);
+    }
+
+    // Visibility synonym check
+    for (const fieldName of Object.keys(rule.set)) {
+      if (VISIBILITY_SYNONYMS.has(fieldName)) {
+        throw new VisibilitySynonymError(fieldName, rule.id);
+      }
     }
 
     // Lock/set coherence check
