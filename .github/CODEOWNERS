@@ -1,0 +1,8 @@
+# Protected governance paths — require @SonGoku68 review before merge
+rules/regulatory/        @SonGoku68
+rules/firm/              @SonGoku68
+packages/rules/schemas/  @SonGoku68
+.github/workflows/       @SonGoku68
+CLAUDE.md                @SonGoku68
+.claude/agents/          @SonGoku68
+docs/adr/                @SonGoku68
