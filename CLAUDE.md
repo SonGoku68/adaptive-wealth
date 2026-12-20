@@ -12,6 +12,7 @@ Read charter.md first. It defines the mission, scope and what needs Fran's appro
 
 ## How we work
 - One GitHub issue per piece of work. One branch per issue: `issue-<number>-<short-name>`.
+- Every PR links an issue, no exceptions; when Fran requests work directly, the product-owner agent creates the issue first.
 - Small pull requests that reference their issue ("Closes #N").
 - Tests with every change. Never merge with failing tests.
 - Follow docs/definition-of-done.md.
