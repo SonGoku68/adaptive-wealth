@@ -25,6 +25,8 @@ jobs:
         run: pnpm test
       - name: Validate rule schemas
         run: pnpm run validate
+      - name: Check mandatory rules
+        run: pnpm run check-rules
       - name: Lint
         run: pnpm lint
       - name: Type-check
