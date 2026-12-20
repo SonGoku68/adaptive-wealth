@@ -23,3 +23,7 @@ Read charter.md first. It defines the mission, scope and what needs Fran's appro
 - Never use real client data, real names of real people, or external network calls in the product.
 - Never hard-code text that belongs in a component's metadata.
 - If you are blocked or unsure, label the issue `needs-fran` and explain in a comment. Do not guess.
+
+## Package manager and merge policy
+- Package manager is pnpm; never use npm or yarn.
+- No pull request is merged unless CI is green AND it has the `review-approved` label from the reviewer agent. The main session never merges on its own initiative.
