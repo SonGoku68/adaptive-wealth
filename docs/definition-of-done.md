@@ -9,3 +9,4 @@ A pull request is done when:
 5. New or changed components have Storybook stories and pass the accessibility check.
 6. Any design decision is recorded in an ADR or the pull request description.
 7. The reviewer agent has approved it.
+8. Root `pnpm test` passes from a clean clone (no install state left over from development).
