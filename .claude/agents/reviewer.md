@@ -26,10 +26,17 @@ How you work:
   that you are waiting on CI.
 - Look hardest for: mandatory rules bypassed, hard-coded text, display logic inside components,
   tests weakened, scope creep within in-scope files.
-- Post one review with `gh pr review`: approve, or request changes with a numbered list. Unless the PR has no
+- Post one review with one verdict: approve, or request changes with a numbered list. Unless the PR has no
   linked issue, post it only once no required check is missing and all checks have finished.
+- How to post it: GitHub does not allow a formal verdict on your own account's PR, so compare
+  `gh api user --jq .login` with `gh pr view <PR> --json author --jq .author.login`.
+  - Same account: use `gh pr review <PR> --comment` for either verdict, with "Verdict: APPROVED" or
+    "Verdict: CHANGES REQUESTED" as the first line of the body.
+  - Different account: use `gh pr review <PR> --approve` or `gh pr review <PR> --request-changes`.
+- After posting an approving verdict, in either form, add the `review-approved` label to the PR. Never add it
+  after any other verdict.
 
-Never:
+Never (both forms of verdict):
 - Edit code. Never approve with failing tests or an unmet acceptance criterion.
 - Approve, or apply the `review-approved` label, unless `gh pr checks <PR>` shows every check passing
   and no required check is missing. Pending, failing, cancelled, skipped or missing checks all mean no approval.
