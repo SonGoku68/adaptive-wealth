@@ -10,3 +10,5 @@ A pull request is done when:
 6. Any design decision is recorded in an ADR or the pull request description.
 7. The reviewer agent has approved it.
 8. Root `pnpm test` passes from a clean clone (no install state left over from development).
+
+An issue whose deliverable is a document is done only when that document is on main.
