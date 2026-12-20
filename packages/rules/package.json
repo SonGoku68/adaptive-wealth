@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "tsc --project tsconfig.json",
+    "check-rules": "pnpm run build && node dist/check-mandatory-rules-cli.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src"

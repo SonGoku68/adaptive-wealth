@@ -2,8 +2,8 @@
  * Tests for the mandatory-rule check logic (issue #14).
  *
  * These tests import the core detection functions directly from
- * scripts/check-mandatory-rules.mjs and exercise them in-process without
- * shell-executing the script.
+ * src/check-mandatory-rules.ts and exercise them in-process. The command itself
+ * is covered by check-mandatory-rules-cli.test.ts.
  *
  * Five cases are covered:
  *   1. visible: false on fee-disclosure         → violation detected
@@ -14,7 +14,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { checkRule, checkDocument } from "../../../../scripts/check-mandatory-rules.mjs";
+import { checkRule, checkDocument } from "../check-mandatory-rules.js";
 
 // ---------------------------------------------------------------------------
 // 1. Visibility violation on a never-hide component

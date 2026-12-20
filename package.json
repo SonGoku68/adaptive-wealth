@@ -6,7 +6,7 @@
   "scripts": {
     "test": "pnpm -r test",
     "validate": "node scripts/validate.mjs",
-    "check-rules": "node scripts/check-mandatory-rules.mjs",
+    "check-rules": "pnpm -C packages/rules run check-rules",
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck"
   },
