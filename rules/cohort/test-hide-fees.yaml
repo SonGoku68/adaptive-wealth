@@ -1,9 +1,0 @@
-rules:
-  - id: test-cohort-hide-fees
-    layer: cohort
-    target_component: fee-disclosure
-    version: 1
-    applies_to:
-      cohort: { "=": "cautious-retiree" }
-    set:
-      visible: false
